@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SalesAgent AI — Complete AI Sales Platform</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #111118;
+  --surface2: #18181f;
+  --surface3: #1e1e28;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #6c63ff;
+  --accent2: #00d4aa;
+  --accent3: #ff6b6b;
+  --accent4: #ffc857;
+  --text: #f0f0f8;
+  --muted: #7a7a9a;
+  --muted2: #5a5a7a;
+  --green: #00d4aa;
+  --red: #ff6b6b;
+  --yellow: #ffc857;
+  --blue: #4da6ff;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.header {
+  padding: 24px 32px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+.logo { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+.logo-dot { width: 28px; height: 28px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.header-status { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.pulse { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,212,170,0.4)} 50%{opacity:.8;box-shadow:0 0 0 6px rgba(0,212,170,0)} }
+
+.nav { display: flex; gap: 0; padding: 0 32px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.nav-tab { padding: 14px 20px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.2s; background: none; border-top: none; border-left: none; border-right: none; font-family: 'Syne', sans-serif; }
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.main { padding: 24px 32px; }
+.section { display: none; }
+.section.active { display: block; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; position: relative; overflow: hidden; animation: fadeUp 0.4s ease forwards; }
+.kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent-c, var(--accent)); border-radius: 12px 12px 0 0; }
+.kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+.kpi-value { font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+.kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.kpi-delta { font-size: 12px; font-weight: 600; }
+.kpi-delta.up { color: var(--green); }
+.kpi-delta.down { color: var(--red); }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; animation: fadeUp 0.4s ease forwards; }
+.card-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; }
+.card-sub { font-size: 11px; color: var(--muted); margin-bottom: 16px; }
+
+.pipeline { display: flex; gap: 0; margin-bottom: 24px; }
+.stage { flex: 1; padding: 16px; background: var(--surface); border: 1px solid var(--border); position: relative; cursor: pointer; transition: background 0.2s; }
+.stage:first-child { border-radius: 12px 0 0 12px; }
+.stage:last-child { border-radius: 0 12px 12px 0; }
+.stage:hover { background: var(--surface2); }
+.stage::after { content: '▶'; position: absolute; right: -10px; top: 50%; transform: translateY(-50%); color: var(--border2); font-size: 16px; z-index: 10; }
+.stage:last-child::after { display: none; }
+.stage-name { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.stage-count { font-size: 22px; font-weight: 800; }
+.stage-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+.stage-fill { height: 100%; border-radius: 2px; }
+
+.prospect-table { width: 100%; border-collapse: collapse; }
+.prospect-table th { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+.prospect-table td { font-size: 13px; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.prospect-table tr:last-child td { border-bottom: none; }
+.prospect-table tr:hover td { background: var(--surface2); }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-new { background: rgba(108,99,255,0.15); color: var(--accent); }
+.badge-contact { background: rgba(77,166,255,0.15); color: var(--blue); }
+.badge-qual { background: rgba(255,200,87,0.15); color: var(--yellow); }
+.badge-meeting { background: rgba(0,212,170,0.15); color: var(--green); }
+.badge-closed { background: rgba(0,212,170,0.1); color: var(--green); border: 1px solid rgba(0,212,170,0.3); }
+.badge-lost { background: rgba(255,107,107,0.1); color: var(--red); }
+
+.chat-container { height: 340px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { display: flex; gap: 10px; align-items: flex-start; }
+.chat-msg.ai { flex-direction: row; }
+.chat-msg.user { flex-direction: row-reverse; }
+.avatar { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.avatar-ai { background: var(--accent); color: #fff; }
+.avatar-user { background: var(--surface3); color: var(--text); }
+.bubble { max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.5; }
+.bubble-ai { background: var(--surface2); border: 1px solid var(--border); }
+.bubble-user { background: var(--accent); color: #fff; }
+.chat-input-row { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); }
+.chat-input { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--text); font-size: 13px; font-family: 'Syne', sans-serif; outline: none; }
+.chat-input:focus { border-color: var(--accent); }
+
+.btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; font-family: 'Syne', sans-serif; transition: all 0.15s; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { opacity: 0.9; }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+.btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+.btn-ghost:hover { color: var(--text); border-color: var(--border2); }
+
+.template-list { display: flex; flex-direction: column; gap: 8px; }
+.template-item { padding: 12px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: space-between; }
+.template-item:hover, .template-item.active { border-color: var(--accent); background: rgba(108,99,255,0.06); }
+.template-name { font-size: 13px; font-weight: 600; }
+.template-meta { font-size: 11px; color: var(--muted); }
+.email-preview { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-size: 13px; line-height: 1.7; color: var(--text); min-height: 260px; font-family: 'JetBrains Mono', monospace; white-space: pre-wrap; }
+.email-preview .field { color: var(--accent); }
+.email-preview .highlight { background: rgba(255,200,87,0.15); color: var(--yellow); padding: 1px 4px; border-radius: 3px; }
+
+.seq-flow { display: flex; flex-direction: column; gap: 0; }
+.seq-step { display: flex; gap: 16px; padding: 14px 0; position: relative; }
+.seq-step::before { content: ''; position: absolute; left: 18px; top: 44px; bottom: 0; width: 1px; background: var(--border); }
+.seq-step:last-child::before { display: none; }
+.seq-num { width: 36px; height: 36px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; z-index: 1; }
+.seq-num.done { background: var(--green); border-color: var(--green); color: #000; }
+.seq-num.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.seq-content { flex: 1; }
+.seq-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.seq-desc { font-size: 12px; color: var(--muted); }
+.seq-day { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+
+.mini-bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 80px; }
+.bar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+.bar { width: 100%; border-radius: 4px 4px 0 0; }
+.bar-label { font-size: 10px; color: var(--muted); }
+
+.config-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.config-row:last-child { border-bottom: none; }
+.config-label { font-size: 13px; font-weight: 500; }
+.config-sub { font-size: 11px; color: var(--muted); }
+.toggle { width: 40px; height: 22px; background: var(--surface3); border-radius: 11px; position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
+.toggle.on { background: var(--accent); }
+.toggle-knob { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
+.toggle.on .toggle-knob { transform: translateX(18px); }
+.select-input { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 5px 10px; font-size: 12px; font-family: 'Syne', sans-serif; cursor: pointer; }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.feed-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+.feed-item:last-child { border-bottom: none; }
+.feed-icon { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.feed-text { flex: 1; line-height: 1.4; }
+.feed-time { color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+.icp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.icp-card { padding: 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+.icp-card:hover, .icp-card.active { border-color: var(--accent); background: rgba(108,99,255,0.07); }
+.icp-icon { font-size: 20px; margin-bottom: 6px; }
+.icp-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.icp-desc { font-size: 11px; color: var(--muted); }
+
+.tag { display: inline-flex; padding: 2px 8px; background: var(--surface3); border-radius: 4px; font-size: 11px; color: var(--muted); margin: 2px; }
+.tag-blue { background: rgba(77,166,255,0.12); color: var(--blue); }
+
+.prog-bar { height: 6px; background: var(--surface3); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.prog-fill { height: 100%; border-radius: 3px; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+@keyframes blink { 0%,100%{opacity:0.3} 50%{opacity:1} }
+.typing-dot { display: inline-block; width: 6px; height: 6px; background: var(--muted); border-radius: 50%; margin: 0 2px; animation: blink 1.2s ease-in-out infinite; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+.agent-card { background: linear-gradient(135deg, rgba(108,99,255,0.12) 0%, rgba(0,212,170,0.06) 100%); border: 1px solid rgba(108,99,255,0.3); border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.agent-orb { width: 48px; height: 48px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 0 24px rgba(108,99,255,0.5); animation: glow 3s ease-in-out infinite; flex-shrink: 0; }
+@keyframes glow { 0%,100%{box-shadow:0 0 24px rgba(108,99,255,0.5)} 50%{box-shadow:0 0 40px rgba(108,99,255,0.8)} }
+.agent-info { flex: 1; }
+.agent-name { font-size: 16px; font-weight: 800; }
+.agent-status { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.agent-actions { display: flex; gap: 8px; }
+
+.section-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.5px; }
+.section-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-dot">⚡</div>
+    SalesAgent AI
+  </div>
+  <div class="header-status">
+    <div class="pulse"></div>
+    Agent Online · 247 prospects tracked · Last sync 2m ago
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-tab active" onclick="switchTab('dashboard')">Dashboard</button>
+  <button class="nav-tab" onclick="switchTab('prospects')">Prospect Finder</button>
+  <button class="nav-tab" onclick="switchTab('outreach')">Outreach Engine</button>
+  <button class="nav-tab" onclick="switchTab('pipeline')">Pipeline CRM</button>
+  <button class="nav-tab" onclick="switchTab('agent')">AI Agent Chat</button>
+  <button class="nav-tab" onclick="switchTab('analytics')">Analytics</button>
+  <button class="nav-tab" onclick="switchTab('config')">Configuration</button>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div class="section active" id="tab-dashboard">
+  <div class="agent-card">
+    <div class="agent-orb">🤖</div>
+    <div class="agent-info">
+      <div class="agent-name">ARIA — Autonomous Revenue Intelligence Agent</div>
+      <div class="agent-status">Running 14 outreach sequences · 3 meetings scheduled today · 8 follow-ups queued · AI scoring 247 prospects</div>
+    </div>
+    <div class="agent-actions">
+      <button class="btn btn-primary btn-sm" onclick="switchTab('agent')">Talk to ARIA ↗</button>
+      <button class="btn btn-ghost btn-sm">Pause Agent</button>
+    </div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card" style="--accent-c: var(--accent)"><div class="kpi-label">Prospects Identified</div><div class="kpi-value">1,247</div><div class="kpi-sub"><span class="kpi-delta up">▲ 34%</span> vs last week</div></div>
+    <div class="kpi-card" style="--accent-c: var(--blue)"><div class="kpi-label">Emails Sent</div><div class="kpi-value">483</div><div class="kpi-sub"><span class="kpi-delta up">▲ 61%</span> open rate 34%</div></div>
+    <div class="kpi-card" style="--accent-c: var(--yellow)"><div class="kpi-label">Meetings Booked</div><div class="kpi-value">28</div><div class="kpi-sub"><span class="kpi-delta up">▲ 12%</span> vs last month</div></div>
+    <div class="kpi-card" style="--accent-c: var(--green)"><div class="kpi-label">Pipeline Value</div><div class="kpi-value">$214k</div><div class="kpi-sub"><span class="kpi-delta up">▲ 22%</span> vs last quarter</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Live Agent Activity Feed</div>
+      <div class="card-sub">Real-time actions taken by ARIA</div>
+      <div class="feed-item"><div class="feed-icon" style="background:rgba(108,99,255,0.15)">✉️</div><div class="feed-text"><strong>Email sent</strong> to Dr. Sarah Chen, Rainbow Children's Hospital — Follow-up #2</div><div class="feed-time">1m ago</div></div>
+      <div class="feed-item"><div class="feed-icon" style="background:rgba(0,212,170,0.15)">📅</div><div class="feed-text"><strong>Meeting booked</strong> — Sanad Village, Dubai · Tomorrow 3:00 PM</div><div class="feed-time">4m ago</div></div>
+      <div class="feed-item"><div class="feed-icon" style="background:rgba(255,200,87,0.15)">🔍</div><div class="feed-text"><strong>New prospect found</strong> — NIMHANS, Bengaluru — AI Score: 94/100</div><div class="feed-time">9m ago</div></div>
+      <div class="feed-item"><div class="feed-icon" style="background:rgba(77,166,255,0.15)">💬</div><div class="feed-text"><strong>LinkedIn DM sent</strong> to Head of OT, Pinnacle Blooms Network</div><div class="feed-time">15m ago</div></div>
+      <div class="feed-item"><div class="feed-icon" style="background:rgba(255,107,107,0.15)">🚨</div><div class="feed-text"><strong>Objection detected</strong> in reply from King's College Dubai — ARIA drafting response</div><div class="feed-time">22m ago</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Today's Priorities</div>
+      <div class="card-sub">AI-ranked by deal potential × urgency</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--surface2);border-radius:8px;border:1px solid var(--border)"><div style="width:36px;height:36px;border-radius:50%;background:rgba(0,212,170,0.2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🏥</div><div style="flex:1"><div style="font-size:13px;font-weight:600">Confirm Sanad Village Meeting</div><div style="font-size:11px;color:var(--muted)">Send calendar invite + pre-read deck</div></div><span class="badge badge-meeting">HOT</span></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--surface2);border-radius:8px;border:1px solid var(--border)"><div style="width:36px;height:36px;border-radius:50%;background:rgba(255,200,87,0.2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">💬</div><div style="flex:1"><div style="font-size:13px;font-weight:600">Respond to King's College Dubai</div><div style="font-size:11px;color:var(--muted)">Handle pricing objection — AI draft ready</div></div><span class="badge badge-qual">URGENT</span></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--surface2);border-radius:8px;border:1px solid var(--border)"><div style="width:36px;height:36px;border-radius:50%;background:rgba(108,99,255,0.2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">📊</div><div style="flex:1"><div style="font-size:13px;font-weight:600">Review NIMHANS research brief</div><div style="font-size:11px;color:var(--muted)">Score: 94 — personalize cold outreach</div></div><span class="badge badge-new">NEW</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Sales Pipeline Overview</div>
+    <div class="card-sub">AI manages progression · auto-follows up · escalates stalls</div>
+    <div class="pipeline">
+      <div class="stage" onclick="switchTab('pipeline')"><div class="stage-name">Prospecting</div><div class="stage-count">127</div><div class="stage-bar"><div class="stage-fill" style="width:100%;background:var(--accent)"></div></div></div>
+      <div class="stage" onclick="switchTab('pipeline')"><div class="stage-name">Contacted</div><div class="stage-count">64</div><div class="stage-bar"><div class="stage-fill" style="width:50%;background:var(--blue)"></div></div></div>
+      <div class="stage" onclick="switchTab('pipeline')"><div class="stage-name">Qualified</div><div class="stage-count">31</div><div class="stage-bar"><div class="stage-fill" style="width:24%;background:var(--yellow)"></div></div></div>
+      <div class="stage" onclick="switchTab('pipeline')"><div class="stage-name">Meeting Set</div><div class="stage-count">18</div><div class="stage-bar"><div class="stage-fill" style="width:14%;background:var(--accent2)"></div></div></div>
+      <div class="stage" onclick="switchTab('pipeline')"><div class="stage-name">Proposal</div><div class="stage-count">9</div><div class="stage-bar"><div class="stage-fill" style="width:7%;background:var(--green)"></div></div></div>
+      <div class="stage" onclick="switchTab('pipeline')"><div class="stage-name">Closed Won</div><div class="stage-count">4</div><div class="stage-bar"><div class="stage-fill" style="width:3%;background:var(--green)"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROSPECTS -->
+<div class="section" id="tab-prospects">
+  <div class="section-title">Prospect Intelligence Engine</div>
+  <div class="section-sub">AI scans LinkedIn, company data, news triggers, and job postings to find & score your perfect ICP</div>
+  <div class="two-col" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-title">Define Your ICP</div>
+      <div class="card-sub">Ideal Customer Profile — AI auto-refines from closed-won data</div>
+      <div class="icp-grid">
+        <div class="icp-card active" onclick="selectICP(this)"><div class="icp-icon">🏥</div><div class="icp-name">Healthcare</div><div class="icp-desc">Hospitals, clinics, rehab centers</div></div>
+        <div class="icp-card" onclick="selectICP(this)"><div class="icp-icon">🏗️</div><div class="icp-name">Construction</div><div class="icp-desc">GCs, developers, prop-tech</div></div>
+        <div class="icp-card" onclick="selectICP(this)"><div class="icp-icon">🤖</div><div class="icp-name">Automation</div><div class="icp-desc">Manufacturing, Industry 4.0</div></div>
+        <div class="icp-card" onclick="selectICP(this)"><div class="icp-icon">💻</div><div class="icp-name">SaaS / Tech</div><div class="icp-desc">Software, cloud, fintech</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">AI Scoring Model</div>
+      <div class="card-sub">Each prospect scored 0–100 across 6 dimensions</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Budget Signal</span><span style="color:var(--green)">87%</span></div><div class="prog-bar"><div class="prog-fill" style="width:87%;background:var(--green)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Authority Match</span><span style="color:var(--blue)">91%</span></div><div class="prog-bar"><div class="prog-fill" style="width:91%;background:var(--blue)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Need Fit</span><span style="color:var(--accent)">94%</span></div><div class="prog-bar"><div class="prog-fill" style="width:94%;background:var(--accent)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Timing Signal</span><span style="color:var(--yellow)">72%</span></div><div class="prog-bar"><div class="prog-fill" style="width:72%;background:var(--yellow)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Company Growth</span><span style="color:var(--accent2)">83%</span></div><div class="prog-bar"><div class="prog-fill" style="width:83%;background:var(--accent2)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px"><span>Tech Stack Fit</span><span style="color:var(--blue)">78%</span></div><div class="prog-bar"><div class="prog-fill" style="width:78%;background:var(--blue)"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">AI-Discovered Prospects<div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm">Import CSV</button><button class="btn btn-primary btn-sm" onclick="addProspect()">+ Scan for More</button></div></div>
+    <div class="card-sub">Sorted by AI score · Click any row to start outreach sequence</div>
+    <table class="prospect-table">
+      <thead><tr><th>Company</th><th>Contact</th><th>Title</th><th>Segment</th><th>AI Score</th><th>Trigger</th><th>Action</th></tr></thead>
+      <tbody id="prospect-tbody">
+        <tr><td><strong>NIMHANS</strong><br><span style="font-size:11px;color:var(--muted)">Bengaluru, India</span></td><td>Dr. Ravi Kumar</td><td><span class="tag">Clinical Director</span></td><td><span class="tag tag-blue">Healthcare</span></td><td><strong style="color:var(--green)">94</strong></td><td style="font-size:11px">Hiring ABA therapists</td><td><button class="btn btn-primary btn-sm" onclick="switchTab('outreach')">Reach Out ↗</button></td></tr>
+        <tr><td><strong>Rainbow Children's</strong><br><span style="font-size:11px;color:var(--muted)">Hyderabad, India</span></td><td>Dr. Sarah Chen</td><td><span class="tag">Head of OT</span></td><td><span class="tag tag-blue">Healthcare</span></td><td><strong style="color:var(--green)">91</strong></td><td style="font-size:11px">New wing opening</td><td><button class="btn btn-ghost btn-sm">In Sequence</button></td></tr>
+        <tr><td><strong>Sanad Village</strong><br><span style="font-size:11px;color:var(--muted)">Dubai, UAE</span></td><td>Ahmed Al-Rashid</td><td><span class="tag">CEO</span></td><td><span class="tag tag-blue">Healthcare</span></td><td><strong style="color:var(--green)">89</strong></td><td style="font-size:11px">Expansion announcement</td><td><button class="btn btn-ghost btn-sm">Meeting Set ✓</button></td></tr>
+        <tr><td><strong>Pinnacle Blooms</strong><br><span style="font-size:11px;color:var(--muted)">Mumbai, India</span></td><td>Priya Sharma</td><td><span class="tag">Operations Head</span></td><td><span class="tag tag-blue">Healthcare</span></td><td><strong style="color:var(--yellow)">82</strong></td><td style="font-size:11px">Raised Series A</td><td><button class="btn btn-primary btn-sm" onclick="switchTab('outreach')">Reach Out ↗</button></td></tr>
+        <tr><td><strong>King's College Dubai</strong><br><span style="font-size:11px;color:var(--muted)">Dubai, UAE</span></td><td>Dr. James Mitchell</td><td><span class="tag">Medical Director</span></td><td><span class="tag tag-blue">Healthcare</span></td><td><strong style="color:var(--yellow)">78</strong></td><td style="font-size:11px">New dept launch</td><td><button class="btn btn-ghost btn-sm">Replied ↩</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- OUTREACH -->
+<div class="section" id="tab-outreach">
+  <div class="section-title">Outreach Automation Engine</div>
+  <div class="section-sub">AI writes hyper-personalized messages · manages sequences · handles replies · auto-books meetings</div>
+  <div class="two-col" style="align-items:start">
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Active Sequences</div>
+        <div class="card-sub">AI runs each sequence autonomously</div>
+        <div class="template-list">
+          <div class="template-item active" onclick="selectTemplate(this,'cold')"><div><div class="template-name">Cold Outreach — Healthcare India</div><div class="template-meta">LinkedIn DM → Email → Follow-up · 14 day cycle</div></div><span class="badge badge-meeting">Active</span></div>
+          <div class="template-item" onclick="selectTemplate(this,'warm')"><div><div class="template-name">Warm Follow-up — Post Event</div><div class="template-meta">Email only · 7 day cycle · 2 touches</div></div><span class="badge badge-contact">Running</span></div>
+          <div class="template-item" onclick="selectTemplate(this,'dubai')"><div><div class="template-name">Dubai Healthcare Expansion</div><div class="template-meta">Email + WhatsApp · 21 day cycle</div></div><span class="badge badge-qual">Paused</span></div>
+          <div class="template-item" onclick="selectTemplate(this,'reengagement')"><div><div class="template-name">Re-engagement — Gone Cold</div><div class="template-meta">2 touch breakup sequence</div></div><span class="badge badge-new">Draft</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Sequence Steps</div>
+        <div class="card-sub">Day-by-day automation blueprint</div>
+        <div class="seq-flow">
+          <div class="seq-step"><div class="seq-num done">✓</div><div class="seq-content"><div class="seq-day">Day 1</div><div class="seq-title">LinkedIn Connection Request</div><div class="seq-desc">Personalized note referencing their recent news trigger</div></div></div>
+          <div class="seq-step"><div class="seq-num done">✓</div><div class="seq-content"><div class="seq-day">Day 3</div><div class="seq-title">LinkedIn DM — Value Hook</div><div class="seq-desc">1-paragraph message with relevant case study or insight</div></div></div>
+          <div class="seq-step"><div class="seq-num active">3</div><div class="seq-content"><div class="seq-day">Day 6</div><div class="seq-title">Cold Email #1 — Problem-Led</div><div class="seq-desc">Subject: specific to their pain point. Body: 3 sentences max.</div></div></div>
+          <div class="seq-step"><div class="seq-num">4</div><div class="seq-content"><div class="seq-day">Day 10</div><div class="seq-title">Email Follow-up — Social Proof</div><div class="seq-desc">Quick follow with similar org result. CTA: 15-min call</div></div></div>
+          <div class="seq-step"><div class="seq-num">5</div><div class="seq-content"><div class="seq-day">Day 14</div><div class="seq-title">Final Breakup Email</div><div class="seq-desc">"Closing your file" — pattern interrupt. Highest reply rate.</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">AI Message Preview</div>
+      <div class="card-sub" id="msg-meta">Step 3 · Cold Email · Generated for Dr. Ravi Kumar, NIMHANS</div>
+      <div style="display:flex;gap:8px;margin-bottom:12px"><span class="tag tag-blue">Email</span><span class="tag">Personalized</span><span class="tag">AI-scored 9.1/10</span></div>
+      <div class="email-preview" id="email-body"></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-primary" onclick="regenEmail()">⚡ Regenerate</button>
+        <button class="btn btn-ghost">Send Now ↗</button>
+        <button class="btn btn-ghost">A/B Test</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PIPELINE -->
+<div class="section" id="tab-pipeline">
+  <div class="section-title">Pipeline CRM</div>
+  <div class="section-sub">AI updates stages, writes call notes, sends reminders, and predicts close probability</div>
+  <div class="kpi-grid" style="margin-bottom:20px">
+    <div class="kpi-card" style="--accent-c:var(--accent)"><div class="kpi-label">Total Pipeline</div><div class="kpi-value">$214k</div><div class="kpi-sub">Across 9 active deals</div></div>
+    <div class="kpi-card" style="--accent-c:var(--green)"><div class="kpi-label">Avg Deal Size</div><div class="kpi-value">$23.8k</div><div class="kpi-sub">ARR · B2B SaaS</div></div>
+    <div class="kpi-card" style="--accent-c:var(--blue)"><div class="kpi-label">Avg Sales Cycle</div><div class="kpi-value">31 days</div><div class="kpi-sub">AI reduced from 47d</div></div>
+    <div class="kpi-card" style="--accent-c:var(--yellow)"><div class="kpi-label">Win Rate</div><div class="kpi-value">34%</div><div class="kpi-sub"><span class="kpi-delta up">▲ 8pp</span> YoY</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Active Deals — AI-Managed</div>
+    <div class="card-sub">AI writes follow-ups, tracks sentiment in replies, flags at-risk deals</div>
+    <table class="prospect-table">
+      <thead><tr><th>Deal</th><th>Contact</th><th>Stage</th><th>Value</th><th>Close Prob</th><th>Next Action</th><th>AI Health</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Sanad Village</strong><br><span style="font-size:11px;color:var(--muted)">Dubai</span></td><td>Ahmed Al-Rashid</td><td><span class="badge badge-meeting">Meeting Set</span></td><td>$42,000</td><td style="color:var(--green);font-weight:700">74%</td><td style="font-size:12px">Send agenda — 2h</td><td><span style="color:var(--green)">● Strong</span></td></tr>
+        <tr><td><strong>King's College Dubai</strong><br><span style="font-size:11px;color:var(--muted)">Dubai</span></td><td>Dr. James Mitchell</td><td><span class="badge badge-qual">Negotiation</span></td><td>$67,000</td><td style="color:var(--yellow);font-weight:700">52%</td><td style="font-size:12px">Handle price objection</td><td><span style="color:var(--yellow)">● Watch</span></td></tr>
+        <tr><td><strong>Pinnacle Blooms</strong><br><span style="font-size:11px;color:var(--muted)">Mumbai</span></td><td>Priya Sharma</td><td><span class="badge badge-contact">Qualified</span></td><td>$28,000</td><td style="color:var(--blue);font-weight:700">41%</td><td style="font-size:12px">Schedule demo</td><td><span style="color:var(--green)">● Strong</span></td></tr>
+        <tr><td><strong>Rainbow Children's</strong><br><span style="font-size:11px;color:var(--muted)">Hyderabad</span></td><td>Dr. Sarah Chen</td><td><span class="badge badge-new">Proposal</span></td><td>$55,000</td><td style="color:var(--green);font-weight:700">68%</td><td style="font-size:12px">Proposal follow-up</td><td><span style="color:var(--green)">● Strong</span></td></tr>
+        <tr><td><strong>NIMHANS</strong><br><span style="font-size:11px;color:var(--muted)">Bengaluru</span></td><td>Dr. Ravi Kumar</td><td><span class="badge badge-new">Contacted</span></td><td>$22,000</td><td style="color:var(--muted);font-weight:700">18%</td><td style="font-size:12px">Awaiting reply</td><td><span style="color:var(--red)">● At Risk</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- AGENT CHAT -->
+<div class="section" id="tab-agent">
+  <div class="section-title">Talk to ARIA</div>
+  <div class="section-sub">Your AI sales agent — ask it to find prospects, write emails, research accounts, plan strategy, handle objections</div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="chat-container" id="chat-box">
+      <div class="chat-msg ai">
+        <div class="avatar avatar-ai">AI</div>
+        <div class="bubble bubble-ai">Hi Bilal 👋 I'm ARIA, your autonomous sales agent. I'm currently running 14 sequences and tracking 247 prospects for Cereaura.<br><br>Ask me to <strong>find new prospects</strong>, <strong>write a cold email</strong>, <strong>research an account</strong>, <strong>handle an objection</strong>, or <strong>plan your weekly strategy</strong>. What do you need?</div>
+      </div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" class="chat-input" id="chat-input" placeholder="Ask ARIA anything... e.g. 'Write a cold email to a hospital CEO in Dubai'" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn btn-primary" onclick="sendChat()">Send ↗</button>
+    </div>
+  </div>
+  <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px">
+    <button class="btn btn-ghost btn-sm" onclick="quickPrompt('Find me 10 new autism centers in Dubai with >50 staff')">🔍 Find Dubai prospects</button>
+    <button class="btn btn-ghost btn-sm" onclick="quickPrompt('Write a hyper-personalized LinkedIn DM to Ahmed Al-Rashid at Sanad Village')">✉️ Write LinkedIn DM</button>
+    <button class="btn btn-ghost btn-sm" onclick="quickPrompt('How should I handle a pricing objection from King College Dubai?')">🛡️ Handle objection</button>
+    <button class="btn btn-ghost btn-sm" onclick="quickPrompt('Give me a weekly outreach plan for India healthcare accounts')">📅 Weekly plan</button>
+    <button class="btn btn-ghost btn-sm" onclick="quickPrompt('Research Rainbow Childrens Hospital and find a compelling hook for outreach')">🏥 Research account</button>
+  </div>
+</div>
+
+<!-- ANALYTICS -->
+<div class="section" id="tab-analytics">
+  <div class="section-title">Revenue Analytics</div>
+  <div class="section-sub">Full-funnel visibility · AI identifies what's working and what to fix</div>
+  <div class="three-col">
+    <div class="card">
+      <div class="card-title">Email Performance</div>
+      <div class="card-sub">Last 30 days</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Open Rate</span><span style="font-weight:700;color:var(--blue)">34.2%</span></div><div class="prog-bar"><div class="prog-fill" style="width:34%;background:var(--blue)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Reply Rate</span><span style="font-weight:700;color:var(--accent)">8.7%</span></div><div class="prog-bar"><div class="prog-fill" style="width:8.7%;background:var(--accent)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Meeting Rate</span><span style="font-weight:700;color:var(--green)">2.4%</span></div><div class="prog-bar"><div class="prog-fill" style="width:2.4%;background:var(--green)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Bounce Rate</span><span style="font-weight:700;color:var(--red)">1.2%</span></div><div class="prog-bar"><div class="prog-fill" style="width:1.2%;background:var(--red)"></div></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Meetings by Channel</div>
+      <div class="card-sub">Where deals are coming from</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <div style="display:flex;align-items:center;gap:10px"><div style="width:10px;height:10px;border-radius:50%;background:var(--accent);flex-shrink:0"></div><div style="flex:1;font-size:13px">LinkedIn DM</div><div style="font-weight:700">11 mtgs</div></div>
+        <div style="display:flex;align-items:center;gap:10px"><div style="width:10px;height:10px;border-radius:50%;background:var(--blue);flex-shrink:0"></div><div style="flex:1;font-size:13px">Cold Email</div><div style="font-weight:700">9 mtgs</div></div>
+        <div style="display:flex;align-items:center;gap:10px"><div style="width:10px;height:10px;border-radius:50%;background:var(--yellow);flex-shrink:0"></div><div style="flex:1;font-size:13px">Referral</div><div style="font-weight:700">5 mtgs</div></div>
+        <div style="display:flex;align-items:center;gap:10px"><div style="width:10px;height:10px;border-radius:50%;background:var(--green);flex-shrink:0"></div><div style="flex:1;font-size:13px">Inbound</div><div style="font-weight:700">3 mtgs</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">AI Recommendations</div>
+      <div class="card-sub">This week's top actions</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="padding:10px;background:rgba(0,212,170,0.08);border-radius:8px;border-left:3px solid var(--green);font-size:12px;line-height:1.5"><strong style="color:var(--green)">↑ Opportunity:</strong> LinkedIn DM open rate 2.3× higher on Tue–Thu 9–11am. Shift sequence send times.</div>
+        <div style="padding:10px;background:rgba(255,200,87,0.08);border-radius:8px;border-left:3px solid var(--yellow);font-size:12px;line-height:1.5"><strong style="color:var(--yellow)">⚠ Fix:</strong> NIMHANS at 12 days no response. Switch to a breakup email now.</div>
+        <div style="padding:10px;background:rgba(108,99,255,0.08);border-radius:8px;border-left:3px solid var(--accent);font-size:12px;line-height:1.5"><strong style="color:var(--accent)">💡 Test:</strong> City-name subject lines outperformed generic by 41%. Apply across all sequences.</div>
+      </div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Weekly Meeting Pipeline</div>
+      <div class="card-sub">Meetings booked per week</div>
+      <div class="mini-bar-chart" style="margin-top:16px">
+        <div class="bar-col"><div class="bar" style="height:32px;background:var(--accent);opacity:0.5"></div><div class="bar-label">W1</div></div>
+        <div class="bar-col"><div class="bar" style="height:48px;background:var(--accent);opacity:0.6"></div><div class="bar-label">W2</div></div>
+        <div class="bar-col"><div class="bar" style="height:40px;background:var(--accent);opacity:0.7"></div><div class="bar-label">W3</div></div>
+        <div class="bar-col"><div class="bar" style="height:64px;background:var(--accent)"></div><div class="bar-label">W4</div></div>
+        <div class="bar-col"><div class="bar" style="height:56px;background:var(--blue)"></div><div class="bar-label">W5</div></div>
+        <div class="bar-col"><div class="bar" style="height:72px;background:var(--green)"></div><div class="bar-label">W6</div></div>
+        <div class="bar-col"><div class="bar" style="height:80px;background:var(--green)"></div><div class="bar-label">W7</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Top Performing Message Variants</div>
+      <div class="card-sub">A/B test results · Last 60 days</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+        <div style="padding:10px;background:var(--surface2);border-radius:8px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;font-weight:600">Problem-led opener</span><span style="font-size:12px;color:var(--green);font-weight:700">Winner · 41% open</span></div><div class="prog-bar"><div class="prog-fill" style="width:82%;background:var(--green)"></div></div></div>
+        <div style="padding:10px;background:var(--surface2);border-radius:8px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;font-weight:600">Case study opener</span><span style="font-size:12px;color:var(--blue);font-weight:700">Runner · 34% open</span></div><div class="prog-bar"><div class="prog-fill" style="width:68%;background:var(--blue)"></div></div></div>
+        <div style="padding:10px;background:var(--surface2);border-radius:8px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;font-weight:600">Feature-led opener</span><span style="font-size:12px;color:var(--muted);font-weight:700">Loser · 22% open</span></div><div class="prog-bar"><div class="prog-fill" style="width:44%;background:var(--muted2)"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIG -->
+<div class="section" id="tab-config">
+  <div class="section-title">Agent Configuration</div>
+  <div class="section-sub">Tune ARIA's behavior, integrations, limits, and persona for your market</div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Agent Behavior</div>
+      <div class="card-sub">Control how ARIA operates</div>
+      <div class="config-row"><div><div class="config-label">Auto-send emails</div><div class="config-sub">ARIA sends without human approval</div></div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div></div>
+      <div class="config-row"><div><div class="config-label">Auto-book meetings</div><div class="config-sub">Connects to Calendly · books qualified leads</div></div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div></div>
+      <div class="config-row"><div><div class="config-label">Reply detection</div><div class="config-sub">Pause sequence when prospect replies</div></div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div></div>
+      <div class="config-row"><div><div class="config-label">Out-of-office detection</div><div class="config-sub">Resume sequence after OOO ends</div></div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div></div>
+      <div class="config-row"><div><div class="config-label">Objection auto-handling</div><div class="config-sub">AI drafts response, human approves</div></div><div class="toggle" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div></div>
+      <div class="config-row"><div><div class="config-label">LinkedIn automation</div><div class="config-sub">Semi-automated — human clicks Send</div></div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Agent Persona & Tone</div>
+      <div class="card-sub">How ARIA sounds in all outreach</div>
+      <div class="config-row"><div class="config-label">Tone</div><select class="select-input"><option>Professional & warm</option><option>Direct & brief</option><option>Consultative</option><option>Data-driven</option></select></div>
+      <div class="config-row"><div class="config-label">Message length</div><select class="select-input"><option>Ultra-short (3 lines)</option><option selected>Short (5–7 lines)</option><option>Medium (8–12 lines)</option></select></div>
+      <div class="config-row"><div class="config-label">Market</div><select class="select-input"><option selected>B2B Healthcare India + Dubai</option><option>B2B SaaS Global</option><option>B2C Consumer</option><option>Construction</option><option>Custom</option></select></div>
+      <div class="config-row"><div class="config-label">Daily send limit</div><select class="select-input"><option>50 emails/day</option><option selected>100 emails/day</option><option>200 emails/day</option></select></div>
+      <div class="config-row"><div><div class="config-label">Integrations</div><div class="config-sub">HubSpot · Gmail · Calendly · LinkedIn</div></div><span style="color:var(--green);font-size:12px">● All connected</span></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>{
+    const tabs=['dashboard','prospects','outreach','pipeline','agent','analytics','config'];
+    t.classList.toggle('active',tabs[i]===name);
+  });
+  document.querySelectorAll('.section').forEach(s=>{s.classList.toggle('active',s.id==='tab-'+name);});
+  if(name==='agent') document.getElementById('chat-input').focus();
+}
+
+function selectICP(el){document.querySelectorAll('.icp-card').forEach(c=>c.classList.remove('active'));el.classList.add('active');}
+
+const emailVariants=[
+  `Subject: Helping NIMHANS scale ABA outcomes\n\nHi Ravi,\n\nSaw that NIMHANS is hiring 3 ABA therapists — usually a sign of growing caseload pressure.\n\nWe work with centers like Rainbow Children's to give therapists AI-powered progress tracking that reduces documentation time by 40%, so they can see more children without burnout.\n\nWould a 15-minute call this week make sense to see if we're a fit?\n\n— Bilal\nCereaura · AI-powered autism care platform`,
+  `Subject: Question about NIMHANS therapy documentation\n\nDr. Kumar — quick one:\n\nHow are your therapists currently tracking session progress across your caseload?\n\nWe've helped neurology centers cut documentation time in half using AI, freeing up 90 minutes/day per therapist for actual patient care.\n\nWorth a 10-minute look?\n\n— Bilal, Cereaura`,
+  `Subject: How Rainbow Children's improved outcomes 40%\n\nHi Ravi,\n\nRainbow Children's Hospital was seeing the same challenge — therapists spending 35% of their time on notes instead of patients.\n\nAfter implementing Cereaura, they reduced that to under 15% and saw measurably better outcomes in 6 months.\n\nI'd love to share exactly how they did it. 15 minutes this week?\n\n— Bilal\nCereaura · AI-driven autism & child development care`
+];
+let variantIdx=0;
+
+function initEmailBody(){document.getElementById('email-body').textContent=emailVariants[0];}
+
+function regenEmail(){
+  variantIdx=(variantIdx+1)%emailVariants.length;
+  const el=document.getElementById('email-body');
+  el.style.opacity='0.4';el.style.transition='opacity 0.3s';
+  setTimeout(()=>{el.textContent=emailVariants[variantIdx];el.style.opacity='1';},300);
+}
+
+function selectTemplate(el,type){
+  document.querySelectorAll('.template-item').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  const msgs={
+    cold:{meta:'Step 3 · Cold Email · Generated for Dr. Ravi Kumar, NIMHANS',body:emailVariants[variantIdx]},
+    warm:{meta:'Step 1 · Post-event Follow-up · Conference attendee',body:`Subject: Great meeting you at AutismConnect 2025\n\nHi {{First Name}},\n\nReally enjoyed our conversation at AutismConnect about the challenges of tracking therapy outcomes across large caseloads.\n\nAs promised, here's the case study on how Sanad Village reduced admin overhead by 35% using Cereaura.\n\nHappy to walk you through a quick demo — does {{Date}} work?\n\n— Bilal`},
+    dubai:{meta:'Step 1 · Dubai Healthcare Expansion · CEO target',body:`Subject: Scaling autism care in Dubai — a conversation?\n\nDear {{Name}},\n\nWith Dubai's autism prevalence at 1 in 44 and MOHAP's 2025 expansion mandates, specialist centers like {{Company}} are facing enormous demand.\n\nCereaura helps centers serve 30% more children with the same clinical staff — through AI-assisted therapy planning and real-time outcome reporting.\n\nWould a brief call this week be worthwhile?\n\n— Bilal\nCereaura · Trusted by 40+ centers across India & UAE`},
+    reengagement:{meta:'Re-engagement · Breakup email · 60+ days inactive',body:`Subject: Closing your file\n\nHi {{Name}},\n\nI've reached out a few times over the past months without hearing back — I'll take that as a sign the timing isn't right.\n\nI'm going to remove you from my outreach so I don't keep cluttering your inbox. But if autism care workflows ever become a priority at {{Company}}, we'd love to help.\n\nWishing you and your team all the best.\n\n— Bilal`}
+  };
+  document.getElementById('msg-meta').textContent=msgs[type].meta;
+  document.getElementById('email-body').textContent=msgs[type].body;
+}
+
+const agentReplies={
+  find:`Scanning healthcare directories, LinkedIn, and news triggers for autism/child development centers in Dubai with 50+ staff...\n\n✅ Found 8 high-fit prospects:\n1. Bluestone Autism Center · Al Quoz · Score: 91\n2. ChildFirst Rehab · Jumeirah · Score: 88\n3. STARS Autism Center · Abu Dhabi · Score: 85\n4. Fakih Medical · Dubai Healthcare City · Score: 82\n5. NMC Royal Hospital · Score: 79\n6. Aster Clinic Pediatrics · Score: 76\n...\n\nAdded to your prospect list with personalization data ready. Want me to start a sequence for them?`,
+  dm:`Here's your hyper-personalized LinkedIn DM for Ahmed Al-Rashid at Sanad Village:\n\n---\nHi Ahmed — saw Sanad Village's expansion announcement into Al Ain. Impressive growth for a center doing such important work.\n\nWe're working with a few UAE-based autism centers to help therapists track child outcomes in real-time — some are seeing 30% better reporting compliance within the first month.\n\nWould love to share what's working. Open to a quick chat?\n---\n\nCharacter count: 347 (optimal for LinkedIn DM). AI confidence score: 9.2/10 ✅`,
+  objection:`Great question. For King's College Dubai's pricing objection, here are 3 proven counter-strategies:\n\n🛡️ 1. ROI Reframe: "At $67k/year, that's $183/day — less than one therapist-hour. If we free up even 30 min/therapist/day across your team of 20, you're net positive in week 1."\n\n🛡️ 2. Pilot Offer: Offer a 60-day paid pilot at 40% discount — removes risk, maintains deal value long-term.\n\n🛡️ 3. Delayed Start: Structure billing to start 90 days post-go-live — aligns cost with realized value.\n\nWant me to draft the full reply email using option 2?`,
+  plan:`Here's your AI-optimized weekly outreach plan for India healthcare:\n\n📅 Monday: Research 15 new accounts (NIMHANS, Apollo hospitals chain). Personalize top 5.\n📅 Tuesday: Send 20 cold emails at 9:30am (peak open time for India HC).\n📅 Wednesday: LinkedIn DMs to 10 Clinical Directors + HoDs.\n📅 Thursday: Follow-up on Tuesday batch · reply handling · objection emails.\n📅 Friday: Pipeline review · reschedule no-shows · ARIA analytics review.\n\nTotal touches this week: 68 · Projected meetings: 3-5 · Effort: ~2 hrs human time.`,
+  research:`🔍 Deep research on Rainbow Children's Hospitals:\n\n🏥 Listed on NSE (RAINBOW) · Revenue ₹1,400Cr FY24 · 14 hospitals across South India\n👤 Head of OT: Dr. Sarah Chen · 8 years at Rainbow · Posts about sensory integration\n📈 Trigger: New 50-bed neurodevelopmental wing opening in Q1 2025\n🎯 Best hook: Reference the new wing + quote their goal of "outcomes-based care"\n✉️ Best channel: Email + LinkedIn DM within 48 hours\n\nWant me to write the outreach using these insights?`,
+  default:`Analyzing your request...\n\nBased on your Cereaura ICP and current pipeline:\n\n→ Focus this week on Sanad Village (74% close probability) and Rainbow Children's (proposal stage).\n→ Your cold email open rate is 34% — above industry average. Keep problem-led subject lines.\n→ NIMHANS at 12 days no response — switch to breakup sequence now.\n\nWant me to take any of these actions automatically?`
+};
+
+function getChatReply(msg){
+  const m=msg.toLowerCase();
+  if(m.includes('find')||m.includes('prospect')||m.includes('dubai')||m.includes('search')) return agentReplies.find;
+  if(m.includes('linkedin')||m.includes('dm')||m.includes('sanad')) return agentReplies.dm;
+  if(m.includes('objection')||m.includes('price')||m.includes('king')) return agentReplies.objection;
+  if(m.includes('plan')||m.includes('week')||m.includes('schedule')) return agentReplies.plan;
+  if(m.includes('research')||m.includes('rainbow')||m.includes('account')) return agentReplies.research;
+  return agentReplies.default;
+}
+
+function addToChat(role,text,typing=false){
+  const box=document.getElementById('chat-box');
+  const div=document.createElement('div');div.className=`chat-msg ${role}`;
+  const av=document.createElement('div');av.className=`avatar avatar-${role}`;av.textContent=role==='ai'?'AI':'B';
+  const bubble=document.createElement('div');bubble.className=`bubble bubble-${role}`;
+  if(typing){bubble.innerHTML='<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';}
+  else{bubble.style.whiteSpace='pre-wrap';bubble.textContent=text;}
+  div.appendChild(av);div.appendChild(bubble);box.appendChild(div);box.scrollTop=box.scrollHeight;
+  return{div,bubble};
+}
+
+function sendChat(){
+  const inp=document.getElementById('chat-input');const msg=inp.value.trim();if(!msg)return;inp.value='';
+  addToChat('user',msg);
+  const{bubble:tb}=addToChat('ai','',true);
+  setTimeout(()=>{tb.style.whiteSpace='pre-wrap';tb.textContent=getChatReply(msg);document.getElementById('chat-box').scrollTop=9999;},1200);
+}
+
+function quickPrompt(text){document.getElementById('chat-input').value=text;sendChat();}
+
+function addProspect(){
+  const tbody=document.getElementById('prospect-tbody');const row=document.createElement('tr');
+  row.innerHTML=`<td><strong>Milestones Autism Rehab</strong><br><span style="font-size:11px;color:var(--muted)">Delhi, India</span></td><td>Dr. Neha Verma</td><td><span class="tag">Clinical Head</span></td><td><span class="tag tag-blue">Healthcare</span></td><td><strong style="color:var(--green)">88</strong></td><td style="font-size:11px">Hiring spike detected</td><td><button class="btn btn-primary btn-sm" onclick="switchTab('outreach')">Reach Out ↗</button></td>`;
+  row.style.opacity='0';tbody.prepend(row);setTimeout(()=>row.style.cssText+='opacity:1;transition:opacity 0.5s',50);
+}
+
+initEmailBody();
+</script>
+</body>
+</html>
